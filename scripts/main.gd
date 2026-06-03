@@ -36,13 +36,31 @@ const GRADE_B_SCORE := 800000
 const START_COUNTDOWN_SEC := 3.0
 const NOTE_PREROLL_SEC := 1.0
 const REPLAY_RECENT_LIMIT := 2
-const RESULT_FANFARE_DURATION := 3.6
+const RESULT_FANFARE_DURATION := 5.0
+const TIMING_DIRECTION_DURATION := 1.5
 
 const MENU_ITEMS := ["PLAY", "IMPORT SONGS", "CHART EDITOR", "CHART GENERATOR", "SETTINGS", "QUIT"]
+const PAUSE_ITEMS := ["RESUME", "RESTART", "EXIT"]
 const SETTINGS_PAGE_MAIN := 0
 const SETTINGS_PAGE_KEYMAP := 1
-const SETTINGS_MAIN_ITEMS := ["NOTE SPEED", "NOTE OFFSET", "KEY MAPPING", "BACK"]
+const SETTINGS_PAGE_RESET_CONFIRM := 2
+const SETTINGS_INDEX_NOTE_SPEED := 0
+const SETTINGS_INDEX_NOTE_OFFSET := 1
+const SETTINGS_INDEX_NOTE_SHAPE := 2
+const SETTINGS_INDEX_TIMING_HINT := 3
+const SETTINGS_INDEX_RESET_ALL := 4
+const SETTINGS_INDEX_KEY_MAPPING := 5
+const SETTINGS_MAIN_ITEMS := ["NOTE SPEED", "NOTE OFFSET", "NOTE SHAPE", "FAST/SLOW RANGE", "RESET SETTINGS", "KEY MAPPING", "BACK"]
+const SETTINGS_RESET_CONFIRM_ITEMS := ["CANCEL", "RESET ALL"]
 const SETTINGS_MAX_ROWS := 8
+const NOTE_SHAPE_THIN_RECT := 0
+const NOTE_SHAPE_THICK_RECT := 1
+const NOTE_SHAPE_CIRCLE := 2
+const NOTE_SHAPES := ["THIN RECT", "THICK RECT", "CIRCLE"]
+const TIMING_HINT_DEFAULT_MS := 45
+const TIMING_HINT_MIN_MS := 5
+const TIMING_HINT_MAX_MS := 100
+const TIMING_HINT_STEP_MS := 1
 const SONG_ROW_COUNT := 8
 const KEY_MODE_TABS := [4, 5, 6]
 const RANDOM_LEVEL_MIN := 1
@@ -83,6 +101,8 @@ enum GameState {
 	CHART_RECORDING,
 	SETTINGS,
 	PLAYING,
+	PAUSED,
+	SONG_COMPLETE,
 	RESULT,
 }
 
@@ -143,8 +163,13 @@ var result_stats_label: Label
 var result_replay_label: Label
 var result_y_tick_labels: Array = []
 var result_x_tick_labels: Array = []
+var pause_title_label: Label
+var pause_hint_label: Label
+var pause_button_labels: Array = []
 var play_speed_label: Label
 var timing_label: Label
+var timing_fast_label: Label
+var timing_slow_label: Label
 var editor_save_label: Label
 var editor_test_label: Label
 var editor_exit_label: Label
@@ -156,6 +181,8 @@ var settings_page := SETTINGS_PAGE_MAIN
 var settings_key_mode := DEFAULT_LANE_COUNT
 var remap_lane_index := -1
 var settings_previous_state := GameState.MAIN_MENU
+var pause_menu_index := 0
+var pause_button_rects: Array = []
 var selected_song_index := 0
 var selected_difficulty_index := 0
 var selected_user_audio_index := 0
@@ -165,6 +192,8 @@ var selected_key_mode := DEFAULT_LANE_COUNT
 var select_replay_focus := -1
 var speed_index := 12
 var speed_scale := 4.0
+var note_shape_index := NOTE_SHAPE_THICK_RECT
+var timing_hint_ms := TIMING_HINT_DEFAULT_MS
 var random_range_starts := {"4": 1, "5": 1, "6": 1}
 var random_range_ends := {"4": 30, "5": 30, "6": 30}
 var chart_tool_level := 1
@@ -240,6 +269,7 @@ var active_replay_record: Dictionary = {}
 var active_replay_label := ""
 var result_fanfare_text := ""
 var result_fanfare_start_time := -10.0
+var result_screen_due_time := -10.0
 var result_fanfare_particles: Array = []
 var last_adjusted_chart_time := 0.0
 var audio_end_wall_time := -1.0
@@ -247,6 +277,9 @@ var audio_end_chart_time := 0.0
 var song_duration := 0.0
 var last_chart_time := 0.0
 var chart_audio_offset_sec := 0.0
+var paused_chart_time := 0.0
+var paused_audio_time := 0.0
+var pause_resume_pending := false
 
 var started := false
 var audio_started := false
@@ -262,6 +295,8 @@ var hit_y := 570.0
 var note_speed := 260.0
 var judge_text_until := 0.0
 var timing_text_until := 0.0
+var timing_direction_popups: Array = []
+var lane_flash_until := [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
 var mouse_lane_pressed := -1
 
 var select_list_x := 80.0
@@ -287,6 +322,7 @@ func _ready() -> void:
 	build_song_select_ui()
 	build_settings_ui()
 	build_result_ui()
+	build_pause_ui()
 	update_layout()
 	show_main_menu()
 	get_viewport().size_changed.connect(update_layout)
@@ -297,6 +333,7 @@ func _process(_delta: float) -> void:
 		judge_label.text = ""
 	if timing_label != null and now > timing_text_until and timing_label.text != "":
 		timing_label.text = ""
+	update_timing_direction_popups(now)
 
 	if state == GameState.CHART_RECORDING:
 		update_chart_recording()
@@ -305,6 +342,13 @@ func _process(_delta: float) -> void:
 
 	if state == GameState.CHART_EDITING:
 		update_chart_editor()
+		queue_redraw()
+		return
+
+	if state == GameState.SONG_COMPLETE:
+		update_hud()
+		if result_screen_due_time > 0.0 and now >= result_screen_due_time:
+			enter_result_screen()
 		queue_redraw()
 		return
 
@@ -318,10 +362,16 @@ func _process(_delta: float) -> void:
 		queue_redraw()
 		return
 
-	if not audio_started and get_raw_chart_time() >= get_chart_audio_start_time():
-		begin_audio_playback()
-
 	var chart_time := get_adjusted_chart_time()
+	if not audio_started:
+		if pause_resume_pending:
+			if chart_time >= paused_chart_time:
+				begin_pause_resume_audio_playback()
+				chart_time = get_adjusted_chart_time()
+		elif get_raw_chart_time() >= get_chart_audio_start_time():
+			begin_audio_playback()
+			chart_time = get_adjusted_chart_time()
+
 	var playback_ended := is_audio_playback_finished()
 	if playback_ended:
 		chart_time = get_post_audio_chart_time(chart_time)
@@ -393,6 +443,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			handle_settings_input(code)
 		GameState.PLAYING:
 			handle_play_input(code)
+		GameState.PAUSED:
+			handle_pause_input(code)
 		GameState.RESULT:
 			handle_result_input(code)
 
@@ -425,6 +477,8 @@ func handle_mouse_input(event: InputEventMouseButton) -> void:
 			handle_chart_validation_mouse(event.position)
 		GameState.SETTINGS:
 			handle_settings_mouse(event.position)
+		GameState.PAUSED:
+			handle_pause_mouse(event.position)
 		GameState.RESULT:
 			handle_result_mouse(event.position)
 
@@ -619,7 +673,7 @@ func handle_main_menu_mouse(position: Vector2) -> void:
 func handle_settings_mouse(position: Vector2) -> void:
 	var panel_rect := get_settings_panel_rect(get_viewport_rect().size)
 	if not panel_rect.has_point(position):
-		if settings_page == SETTINGS_PAGE_KEYMAP:
+		if settings_page == SETTINGS_PAGE_KEYMAP or settings_page == SETTINGS_PAGE_RESET_CONFIRM:
 			show_settings_main_page()
 		else:
 			close_settings()
@@ -637,7 +691,15 @@ func handle_settings_mouse(position: Vector2) -> void:
 			continue
 
 		settings_index = i
-		if (settings_page == SETTINGS_PAGE_MAIN and (i == 0 or i == 1)) or (settings_page == SETTINGS_PAGE_KEYMAP and i == 0):
+		if (
+			settings_page == SETTINGS_PAGE_MAIN
+			and (
+				i == SETTINGS_INDEX_NOTE_SPEED
+				or i == SETTINGS_INDEX_NOTE_OFFSET
+				or i == SETTINGS_INDEX_NOTE_SHAPE
+				or i == SETTINGS_INDEX_TIMING_HINT
+			)
+		) or (settings_page == SETTINGS_PAGE_KEYMAP and i == 0):
 			var delta := 1 if position.x >= row_rect.position.x + row_rect.size.x * 0.5 else -1
 			adjust_selected_setting(delta)
 		else:
@@ -662,16 +724,6 @@ func handle_play_mouse(event: InputEventMouseButton) -> void:
 			mouse_lane_pressed = lane
 			handle_mouse_lane_state(lane, true)
 			return
-
-		if Rect2(song_label.position, song_label.size).has_point(event.position):
-			show_song_select()
-		elif Rect2(state_label.position, state_label.size).has_point(event.position):
-			start_current_song()
-		elif Rect2(play_speed_label.position, play_speed_label.size).has_point(event.position):
-			show_settings(GameState.PLAYING)
-		elif Rect2(offset_label.position, offset_label.size).has_point(event.position):
-			var delta := 5 if event.position.x >= offset_label.position.x + offset_label.size.x * 0.5 else -5
-			adjust_offset_ms(delta)
 	elif mouse_lane_pressed != -1:
 		handle_mouse_lane_state(mouse_lane_pressed, false)
 		mouse_lane_pressed = -1
@@ -709,6 +761,8 @@ func get_lane_at_position(position: Vector2) -> int:
 
 func handle_mouse_lane_state(lane: int, pressed: bool) -> void:
 	lane_pressed[lane] = pressed
+	if pressed:
+		trigger_lane_press_effect(lane)
 	if replay_view_mode:
 		return
 	if started and not finished:
@@ -789,6 +843,8 @@ func handle_lane_key_state(code: int, pressed: bool) -> bool:
 
 	if state == GameState.PLAYING:
 		lane_pressed[lane] = pressed
+		if pressed:
+			trigger_lane_press_effect(lane)
 		if replay_view_mode:
 			return true
 		if started and not finished:
@@ -801,6 +857,8 @@ func handle_lane_key_state(code: int, pressed: bool) -> bool:
 
 	if state == GameState.CHART_RECORDING:
 		lane_pressed[lane] = pressed
+		if pressed:
+			trigger_lane_press_effect(lane)
 		if pressed and chart_tool_calibrating:
 			record_chart_tool_calibration_hit(lane)
 		elif pressed:
@@ -1080,7 +1138,7 @@ func handle_chart_recording_input(code: int) -> void:
 
 func handle_settings_input(code: int) -> void:
 	if code == KEY_ESCAPE:
-		if settings_page == SETTINGS_PAGE_KEYMAP:
+		if settings_page == SETTINGS_PAGE_KEYMAP or settings_page == SETTINGS_PAGE_RESET_CONFIRM:
 			show_settings_main_page()
 		else:
 			close_settings()
@@ -1101,15 +1159,42 @@ func handle_settings_input(code: int) -> void:
 
 func handle_play_input(code: int) -> void:
 	if code == KEY_ESCAPE:
-		show_song_select()
-	elif code == KEY_R:
-		start_current_song()
+		pause_current_song()
 	elif code == KEY_BRACKETLEFT:
 		adjust_offset_ms(-5)
 	elif code == KEY_BRACKETRIGHT:
 		adjust_offset_ms(5)
-	elif code == KEY_TAB or code == KEY_O:
-		show_settings(GameState.PLAYING)
+
+func handle_pause_input(code: int) -> void:
+	if code == KEY_ESCAPE:
+		begin_pause_resume()
+	elif code == KEY_UP:
+		pause_menu_index = wrap_index(pause_menu_index - 1, PAUSE_ITEMS.size())
+		update_pause_labels()
+		queue_redraw()
+	elif code == KEY_DOWN:
+		pause_menu_index = wrap_index(pause_menu_index + 1, PAUSE_ITEMS.size())
+		update_pause_labels()
+		queue_redraw()
+	elif is_accept_key(code):
+		activate_pause_menu_item()
+
+func handle_pause_mouse(position: Vector2) -> void:
+	for i in range(pause_button_rects.size()):
+		var rect: Rect2 = pause_button_rects[i]
+		if rect.has_point(position):
+			pause_menu_index = i
+			update_pause_labels()
+			activate_pause_menu_item()
+			return
+
+func activate_pause_menu_item() -> void:
+	if pause_menu_index == 0:
+		begin_pause_resume()
+	elif pause_menu_index == 1:
+		start_current_song()
+	else:
+		show_song_select()
 
 func handle_result_input(code: int) -> void:
 	if code == KEY_ESCAPE:
@@ -1261,6 +1346,8 @@ func apply_judgement_counts_from_record(record: Dictionary) -> void:
 func get_settings_item_count() -> int:
 	if settings_page == SETTINGS_PAGE_KEYMAP:
 		return settings_key_mode + 2
+	if settings_page == SETTINGS_PAGE_RESET_CONFIRM:
+		return SETTINGS_RESET_CONFIRM_ITEMS.size()
 	return SETTINGS_MAIN_ITEMS.size()
 
 func get_settings_item_name(index: int) -> String:
@@ -1270,6 +1357,8 @@ func get_settings_item_name(index: int) -> String:
 		if index == settings_key_mode + 1:
 			return "BACK"
 		return "LANE %d" % index
+	if settings_page == SETTINGS_PAGE_RESET_CONFIRM:
+		return str(SETTINGS_RESET_CONFIRM_ITEMS[index])
 	return str(SETTINGS_MAIN_ITEMS[index])
 
 func show_settings_main_page() -> void:
@@ -1285,9 +1374,23 @@ func show_key_mapping_page() -> void:
 	remap_lane_index = -1
 	update_layout()
 
+func show_settings_reset_confirm_page() -> void:
+	settings_page = SETTINGS_PAGE_RESET_CONFIRM
+	settings_index = 0
+	remap_lane_index = -1
+	update_layout()
+
 func accept_selected_setting() -> void:
+	if settings_page == SETTINGS_PAGE_RESET_CONFIRM:
+		if settings_index == 1:
+			reset_all_settings_to_defaults()
+		show_settings_main_page()
+		return
+
 	if settings_page == SETTINGS_PAGE_MAIN:
-		if settings_index == 2:
+		if settings_index == SETTINGS_INDEX_RESET_ALL:
+			show_settings_reset_confirm_page()
+		elif settings_index == SETTINGS_INDEX_KEY_MAPPING:
 			show_key_mapping_page()
 		elif settings_index == SETTINGS_MAIN_ITEMS.size() - 1:
 			close_settings()
@@ -1367,6 +1470,12 @@ func reset_lane_pressed() -> void:
 	for i in range(lane_pressed.size()):
 		lane_pressed[i] = false
 
+func trigger_lane_press_effect(lane: int) -> void:
+	if lane < 0 or lane >= lane_flash_until.size():
+		return
+	lane_flash_until[lane] = Time.get_ticks_msec() / 1000.0 + 0.14
+	queue_redraw()
+
 func get_song_key(info: Dictionary) -> String:
 	return "%s||%s" % [
 		str(info.get("title", "")),
@@ -1441,6 +1550,16 @@ func load_settings() -> void:
 	if settings.has("offset_ms"):
 		offset_sec = clamp(float(settings.get("offset_ms", 0)) / 1000.0, -0.25, 0.25)
 
+	if settings.has("note_shape"):
+		note_shape_index = get_valid_note_shape_index(int(settings.get("note_shape", note_shape_index)))
+	else:
+		should_save_settings = true
+
+	if settings.has("timing_hint_ms"):
+		timing_hint_ms = get_valid_timing_hint_ms(int(settings.get("timing_hint_ms", timing_hint_ms)))
+	else:
+		should_save_settings = true
+
 	if settings.has("key_mappings") and typeof(settings["key_mappings"]) == TYPE_DICTIONARY:
 		load_key_mappings(settings["key_mappings"])
 	else:
@@ -1463,6 +1582,8 @@ func save_settings() -> void:
 		"speed_scale": speed_scale,
 		"speed_index": speed_index,
 		"offset_ms": get_offset_ms(),
+		"note_shape": note_shape_index,
+		"timing_hint_ms": timing_hint_ms,
 		"random_ranges": build_random_ranges_settings(),
 		"key_mappings": {
 			"4": lane_keys_4,
@@ -1680,6 +1801,14 @@ func set_random_range_end(mode: int, value: int) -> void:
 		start_level = end_level
 	random_range_starts[mode_key] = start_level
 	random_range_ends[mode_key] = end_level
+
+func reset_random_ranges() -> void:
+	random_range_starts.clear()
+	random_range_ends.clear()
+	for mode in KEY_MODE_TABS:
+		var mode_key := str(int(mode))
+		random_range_starts[mode_key] = RANDOM_LEVEL_MIN
+		random_range_ends[mode_key] = RANDOM_LEVEL_MAX
 
 func adjust_selected_random_option(delta: int) -> void:
 	if selected_random_option_index == 0:
@@ -2069,6 +2198,8 @@ func prepare_hud() -> void:
 
 	play_speed_label = make_label("", 22, Color(0.90, 0.93, 0.97), HORIZONTAL_ALIGNMENT_LEFT)
 	timing_label = make_label("", 24, Color(0.90, 0.93, 0.97), HORIZONTAL_ALIGNMENT_CENTER)
+	timing_fast_label = make_label("", 21, Color(1.00, 0.86, 0.18), HORIZONTAL_ALIGNMENT_LEFT)
+	timing_slow_label = make_label("", 21, Color(0.28, 0.52, 1.00), HORIZONTAL_ALIGNMENT_RIGHT)
 	editor_save_label = make_label("SAVE", 24, Color(0.08, 0.12, 0.12), HORIZONTAL_ALIGNMENT_CENTER)
 	editor_test_label = make_label("PLAYTEST", 24, Color(0.92, 0.96, 1.0), HORIZONTAL_ALIGNMENT_CENTER)
 	editor_exit_label = make_label("EXIT", 24, Color(0.92, 0.96, 1.0), HORIZONTAL_ALIGNMENT_CENTER)
@@ -2077,6 +2208,9 @@ func prepare_hud() -> void:
 		info_label.clip_text = true
 		info_label.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 		info_label.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	combo_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	combo_label.add_theme_font_size_override("font_size", 30)
+	combo_label.add_theme_color_override("font_color", Color(0.90, 0.96, 1.0, 0.66))
 
 	for i in range(MAX_LANE_COUNT):
 		var label := make_label("", 28, get_lane_color(i), HORIZONTAL_ALIGNMENT_CENTER)
@@ -2156,6 +2290,13 @@ func build_result_ui() -> void:
 		var label := make_label("", 14, Color(0.70, 0.76, 0.84), HORIZONTAL_ALIGNMENT_CENTER)
 		result_x_tick_labels.append(label)
 
+func build_pause_ui() -> void:
+	pause_title_label = make_label("Paused", 46, Color(0.96, 0.98, 1.0), HORIZONTAL_ALIGNMENT_CENTER)
+	pause_hint_label = make_label("ESC / RESUME: 3 SECOND READY", 17, Color(0.62, 0.70, 0.80), HORIZONTAL_ALIGNMENT_CENTER)
+	for item in PAUSE_ITEMS:
+		var label := make_label(item, 28, Color(0.88, 0.92, 0.98), HORIZONTAL_ALIGNMENT_CENTER)
+		pause_button_labels.append(label)
+
 func get_settings_row_gap() -> float:
 	return 52.0
 
@@ -2167,6 +2308,10 @@ func get_settings_panel_rect(size: Vector2) -> Rect2:
 	var free_y: float = size.y - panel_height - 32.0
 	var panel_y: float = clampf(size.y * 0.5 - panel_height * 0.5, 32.0, maxf(32.0, free_y))
 	return Rect2(Vector2(panel_x, panel_y), Vector2(panel_width, panel_height))
+
+func get_pause_panel_rect(size: Vector2) -> Rect2:
+	var panel_size := Vector2(minf(420.0, size.x - 72.0), 330.0)
+	return Rect2(size * 0.5 - panel_size * 0.5, panel_size)
 
 func update_layout() -> void:
 	var size := get_viewport_rect().size
@@ -2200,8 +2345,8 @@ func update_layout() -> void:
 	var play_info_width := 270.0 if current_lane_count >= 5 else 300.0
 	score_label.position = Vector2(28.0, 22.0)
 	score_label.size = Vector2(play_info_width, 34.0)
-	combo_label.position = Vector2(28.0, 58.0)
-	combo_label.size = Vector2(play_info_width, 34.0)
+	combo_label.position = Vector2(size.x * 0.5 - 190.0, 20.0)
+	combo_label.size = Vector2(380.0, 42.0)
 	song_label.position = Vector2(28.0, 96.0)
 	song_label.size = Vector2(min(play_info_width, size.x - 56.0), 50.0)
 	offset_label.position = Vector2(28.0, 150.0)
@@ -2213,8 +2358,30 @@ func update_layout() -> void:
 	judge_label.size = Vector2(360.0, 70.0)
 	timing_label.position = Vector2(size.x * 0.5 - 180.0, hit_y - 120.0)
 	timing_label.size = Vector2(360.0, 34.0)
+	var lane_left_for_timing := float(lane_centers[0]) - lane_width * 0.5 if not lane_centers.is_empty() else size.x * 0.5 - 160.0
+	var lane_right_for_timing := float(lane_centers[current_lane_count - 1]) + lane_width * 0.5 if lane_centers.size() >= current_lane_count else size.x * 0.5 + 160.0
+	timing_fast_label.position = Vector2(lane_left_for_timing, spawn_y + 10.0)
+	timing_fast_label.size = Vector2(120.0, 28.0)
+	timing_slow_label.position = Vector2(lane_right_for_timing - 120.0, spawn_y + 10.0)
+	timing_slow_label.size = Vector2(120.0, 28.0)
 	state_label.position = Vector2(size.x * 0.5 - 160.0, hit_y - 82.0)
 	state_label.size = Vector2(320.0, 42.0)
+
+	pause_button_rects.clear()
+	var pause_panel := get_pause_panel_rect(size)
+	pause_title_label.position = pause_panel.position + Vector2(28.0, 18.0)
+	pause_title_label.size = Vector2(pause_panel.size.x - 56.0, 56.0)
+	pause_hint_label.position = pause_panel.position + Vector2(28.0, 76.0)
+	pause_hint_label.size = Vector2(pause_panel.size.x - 56.0, 30.0)
+	for i in range(pause_button_labels.size()):
+		var rect := Rect2(
+			pause_panel.position + Vector2(42.0, 126.0 + float(i) * 58.0),
+			Vector2(pause_panel.size.x - 84.0, 46.0)
+		)
+		pause_button_rects.append(rect)
+		var label := pause_button_labels[i] as Label
+		label.position = rect.position
+		label.size = rect.size
 
 	editor_save_button_rect = Rect2()
 	editor_save_label.position = Vector2(-400.0, -400.0)
@@ -2367,6 +2534,8 @@ func update_layout() -> void:
 			note.hit_y = hit_y
 			note.speed = note_speed
 			note.lane_width = lane_width
+			note.note_shape = note_shape_index
+			note.queue_redraw()
 
 	update_all_labels()
 	queue_redraw()
@@ -2380,6 +2549,7 @@ func get_spawn_window() -> float:
 
 func show_main_menu() -> void:
 	song_player.stop()
+	song_player.stream_paused = false
 	clear_notes()
 	clear_replay_overlay()
 	reset_lane_pressed()
@@ -2391,6 +2561,7 @@ func show_main_menu() -> void:
 	started = false
 	audio_started = false
 	finished = false
+	pause_resume_pending = false
 	judge_label.text = ""
 	update_all_labels()
 	queue_redraw()
@@ -2411,6 +2582,7 @@ func show_song_select() -> void:
 	started = false
 	audio_started = false
 	finished = false
+	pause_resume_pending = false
 	judge_label.text = ""
 	update_all_labels()
 	queue_redraw()
@@ -2428,6 +2600,7 @@ func show_import_tool() -> void:
 	started = false
 	audio_started = false
 	finished = false
+	pause_resume_pending = false
 	judge_label.text = ""
 	update_all_labels()
 	queue_redraw()
@@ -2445,6 +2618,7 @@ func show_chart_editor() -> void:
 	started = false
 	audio_started = false
 	finished = false
+	pause_resume_pending = false
 	judge_label.text = ""
 	update_all_labels()
 	queue_redraw()
@@ -2462,6 +2636,7 @@ func show_chart_tool() -> void:
 	started = false
 	audio_started = false
 	finished = false
+	pause_resume_pending = false
 	judge_label.text = ""
 	update_all_labels()
 	queue_redraw()
@@ -2481,6 +2656,7 @@ func show_chart_validation() -> void:
 	started = false
 	audio_started = false
 	finished = false
+	pause_resume_pending = false
 	judge_label.text = ""
 	update_all_labels()
 	queue_redraw()
@@ -2576,6 +2752,90 @@ func show_settings(previous_state: int) -> void:
 		paused_countdown_remaining = maxf(0.0, start_countdown_end_time - Time.get_ticks_msec() / 1000.0)
 	update_all_labels()
 	queue_redraw()
+
+func pause_current_song() -> void:
+	if state != GameState.PLAYING or finished:
+		return
+
+	if not started:
+		paused_chart_time = 0.0
+		paused_audio_time = 0.0
+	else:
+		paused_chart_time = maxf(0.0, get_adjusted_chart_time())
+		paused_audio_time = maxf(0.0, paused_chart_time - chart_audio_offset_sec - offset_sec)
+		if audio_started and song_player.stream != null:
+			paused_audio_time = clampf(paused_audio_time, 0.0, song_player.stream.get_length())
+	song_player.stop()
+	song_player.stream_paused = false
+	reset_lane_pressed()
+	mouse_lane_pressed = -1
+	pause_resume_pending = false
+	pause_menu_index = 0
+	state = GameState.PAUSED
+	timing_label.text = ""
+	timing_fast_label.text = ""
+	timing_slow_label.text = ""
+	clear_timing_direction_popups()
+	show_judge("", Color.WHITE, 0.0)
+	update_all_labels()
+	queue_redraw()
+
+func begin_pause_resume() -> void:
+	if state != GameState.PAUSED:
+		return
+
+	pause_resume_pending = true
+	started = false
+	audio_started = false
+	finished = false
+	audio_end_wall_time = -1.0
+	audio_end_chart_time = 0.0
+	start_countdown_end_time = Time.get_ticks_msec() / 1000.0 + START_COUNTDOWN_SEC
+	state = GameState.PLAYING
+	clear_notes()
+	reset_lane_pressed()
+	timing_label.text = "GET READY"
+	timing_fast_label.text = ""
+	timing_slow_label.text = ""
+	show_judge("%d" % int(ceil(START_COUNTDOWN_SEC)), Color(0.98, 0.78, 0.24), 0.7)
+	update_all_labels()
+	queue_redraw()
+
+func begin_pause_resume_preroll() -> void:
+	started = true
+	audio_started = false
+	finished = false
+	audio_end_wall_time = -1.0
+	audio_end_chart_time = 0.0
+	var resume_window := get_spawn_window()
+	var resume_chart_time := maxf(0.0, paused_chart_time - resume_window)
+	chart_clock_start_time = Time.get_ticks_msec() / 1000.0 - (resume_chart_time - offset_sec)
+	last_adjusted_chart_time = resume_chart_time
+	next_note_index = find_first_note_index_at_or_after(paused_chart_time)
+	clear_notes()
+	reset_lane_pressed()
+	song_player.stop()
+	song_player.stream_paused = false
+	timing_label.text = ""
+	show_judge("GO", Color(0.18, 0.86, 0.58), 0.7)
+	update_all_labels()
+
+func begin_pause_resume_audio_playback() -> void:
+	audio_started = true
+	pause_resume_pending = false
+	audio_end_wall_time = -1.0
+	audio_end_chart_time = 0.0
+	song_player.stop()
+	song_player.stream_paused = false
+	song_player.play(paused_audio_time)
+	last_adjusted_chart_time = maxf(last_adjusted_chart_time, paused_chart_time)
+
+func find_first_note_index_at_or_after(chart_time: float) -> int:
+	for i in range(chart.size()):
+		var note_data: Dictionary = chart[i]
+		if float(note_data.get("time", 0.0)) >= chart_time - 0.001:
+			return i
+	return chart.size()
 
 func close_settings() -> void:
 	remap_lane_index = -1
@@ -3778,6 +4038,9 @@ func start_song_run(selected: Dictionary, as_replay_view: bool, replay_record: D
 	last_adjusted_chart_time = 0.0
 	audio_end_wall_time = -1.0
 	audio_end_chart_time = 0.0
+	paused_chart_time = 0.0
+	paused_audio_time = 0.0
+	pause_resume_pending = false
 	started = false
 	audio_started = false
 	finished = false
@@ -3797,7 +4060,10 @@ func start_song_run(selected: Dictionary, as_replay_view: bool, replay_record: D
 func update_start_countdown(now: float) -> void:
 	var remaining := maxf(0.0, start_countdown_end_time - now)
 	if remaining <= 0.0:
-		begin_note_preroll()
+		if pause_resume_pending:
+			begin_pause_resume_preroll()
+		else:
+			begin_note_preroll()
 		return
 
 	var count := int(ceil(remaining))
@@ -3813,6 +4079,7 @@ func begin_note_preroll() -> void:
 	started = true
 	audio_started = false
 	finished = false
+	pause_resume_pending = false
 	audio_end_wall_time = -1.0
 	audio_end_chart_time = 0.0
 	paused_countdown_remaining = 0.0
@@ -3840,6 +4107,7 @@ func clear_notes() -> void:
 		if is_instance_valid(note):
 			note.queue_free()
 	active_notes.clear()
+	clear_timing_direction_popups()
 
 func clear_replay_overlay() -> void:
 	visible_replay_segments.clear()
@@ -4411,11 +4679,17 @@ func adjust_selected_setting(delta: int) -> void:
 		if settings_index == 0:
 			change_settings_key_mode(delta)
 		return
+	if settings_page == SETTINGS_PAGE_RESET_CONFIRM:
+		return
 
-	if settings_index == 0:
+	if settings_index == SETTINGS_INDEX_NOTE_SPEED:
 		adjust_speed(delta)
-	elif settings_index == 1:
+	elif settings_index == SETTINGS_INDEX_NOTE_OFFSET:
 		adjust_offset_ms(delta * 5)
+	elif settings_index == SETTINGS_INDEX_NOTE_SHAPE:
+		adjust_note_shape(delta)
+	elif settings_index == SETTINGS_INDEX_TIMING_HINT:
+		adjust_timing_hint_range(delta)
 
 func adjust_speed(delta: int) -> void:
 	speed_index = clampi(speed_index + delta, 0, SPEED_VALUES.size() - 1)
@@ -4429,6 +4703,69 @@ func adjust_speed(delta: int) -> void:
 
 	if state == GameState.PLAYING:
 		show_judge("SPEED " + format_speed_scale(), Color(0.98, 0.78, 0.24), 0.45)
+
+func adjust_note_shape(delta: int) -> void:
+	note_shape_index = get_valid_note_shape_index(wrap_index(note_shape_index + delta, NOTE_SHAPES.size()))
+	save_settings()
+	apply_note_shape_to_active_notes()
+	update_all_labels()
+
+	if state == GameState.PLAYING:
+		show_judge("NOTE " + get_note_shape_text(), Color(0.98, 0.78, 0.24), 0.45)
+
+func get_valid_note_shape_index(value: int) -> int:
+	return clampi(value, 0, NOTE_SHAPES.size() - 1)
+
+func get_note_shape_text() -> String:
+	return str(NOTE_SHAPES[get_valid_note_shape_index(note_shape_index)])
+
+func apply_note_shape_to_active_notes() -> void:
+	for note in active_notes:
+		if is_instance_valid(note):
+			note.note_shape = note_shape_index
+			note.queue_redraw()
+
+func adjust_timing_hint_range(delta: int) -> void:
+	timing_hint_ms = get_valid_timing_hint_ms(timing_hint_ms + delta * TIMING_HINT_STEP_MS)
+	save_settings()
+	update_all_labels()
+
+	if state == GameState.PLAYING:
+		show_judge("FAST/SLOW " + get_timing_hint_value_text(), Color(0.98, 0.78, 0.24), 0.45)
+
+func reset_all_settings_to_defaults() -> void:
+	set_speed_to_closest(4.0)
+	offset_sec = 0.0
+	note_shape_index = NOTE_SHAPE_THICK_RECT
+	timing_hint_ms = TIMING_HINT_DEFAULT_MS
+	settings_key_mode = DEFAULT_LANE_COUNT
+	remap_lane_index = -1
+	reset_key_mappings()
+	reset_random_ranges()
+	save_settings()
+	last_adjusted_chart_time = 0.0
+	update_scroll_speed()
+	for note in active_notes:
+		if is_instance_valid(note):
+			note.speed = note_speed
+			note.note_shape = note_shape_index
+			note.queue_redraw()
+	update_all_labels()
+
+	if state == GameState.PLAYING:
+		show_judge("SETTINGS RESET", Color(0.98, 0.78, 0.24), 0.65)
+
+func get_valid_timing_hint_ms(value: int) -> int:
+	return clampi(value, TIMING_HINT_MIN_MS, TIMING_HINT_MAX_MS)
+
+func get_timing_hint_window_sec() -> float:
+	return float(get_valid_timing_hint_ms(timing_hint_ms)) / 1000.0
+
+func get_timing_hint_value_text() -> String:
+	var ms := get_valid_timing_hint_ms(timing_hint_ms)
+	if ms == TIMING_HINT_DEFAULT_MS:
+		return "%d ms DEFAULT" % ms
+	return "%d ms" % ms
 
 func format_speed_scale() -> String:
 	var hundredths := int(round(speed_scale * 100.0))
@@ -4526,7 +4863,8 @@ func spawn_note(note_data: Dictionary) -> void:
 		hit_y,
 		note_speed,
 		lane_width,
-		get_lane_color(lane)
+		get_lane_color(lane),
+		note_shape_index
 	)
 	note.update_note(get_adjusted_chart_time())
 	active_notes.append(note)
@@ -4715,19 +5053,83 @@ func show_timing_feedback(signed_delta_sec: float, count_timing: bool) -> void:
 	if count_timing:
 		timing_offsets_ms.append(timing_ms)
 	if abs(timing_ms) <= 1:
-		timing_label.text = "SYNC %+d ms" % timing_ms
+		timing_label.text = "0 ms"
 		timing_label.add_theme_color_override("font_color", Color(0.32, 1.00, 0.76))
 	elif timing_ms < 0:
-		timing_label.text = "FAST %+d ms" % timing_ms
+		timing_label.text = "%d ms" % abs(timing_ms)
 		timing_label.add_theme_color_override("font_color", Color(1.00, 0.86, 0.18))
 		if count_timing:
 			fast_count += 1
 	else:
-		timing_label.text = "SLOW %+d ms" % timing_ms
+		timing_label.text = "%d ms" % abs(timing_ms)
 		timing_label.add_theme_color_override("font_color", Color(0.28, 0.52, 1.00))
 		if count_timing:
 			slow_count += 1
+	show_timing_direction_feedback(signed_delta_sec)
 	timing_text_until = Time.get_ticks_msec() / 1000.0 + 0.55
+
+func show_timing_direction_feedback(signed_delta_sec: float) -> void:
+	if absf(signed_delta_sec) <= get_timing_hint_window_sec():
+		return
+	var now := Time.get_ticks_msec() / 1000.0
+	var is_fast := signed_delta_sec < 0.0
+	var label := make_label(
+		"FAST" if is_fast else "SLOW",
+		21,
+		Color(1.00, 0.86, 0.18) if is_fast else Color(0.28, 0.52, 1.00),
+		HORIZONTAL_ALIGNMENT_LEFT if is_fast else HORIZONTAL_ALIGNMENT_RIGHT
+	)
+	label.z_index = 30
+	label.size = Vector2(120.0, 30.0)
+	timing_direction_popups.append({
+		"label": label,
+		"start": now,
+		"side": -1 if is_fast else 1,
+	})
+	if timing_direction_popups.size() > 18:
+		var oldest: Dictionary = timing_direction_popups.pop_front()
+		var oldest_label = oldest.get("label")
+		if is_instance_valid(oldest_label):
+			oldest_label.queue_free()
+	update_timing_direction_popups(now)
+
+func update_timing_direction_popups(now: float) -> void:
+	if timing_direction_popups.is_empty():
+		return
+	for i in range(timing_direction_popups.size() - 1, -1, -1):
+		var popup: Dictionary = timing_direction_popups[i]
+		var label = popup.get("label")
+		if not is_instance_valid(label):
+			timing_direction_popups.remove_at(i)
+			continue
+		var start := float(popup.get("start", now))
+		var elapsed := now - start
+		if elapsed >= TIMING_DIRECTION_DURATION:
+			label.queue_free()
+			timing_direction_popups.remove_at(i)
+			continue
+		var side := int(popup.get("side", -1))
+		var fade := clampf(1.0 - elapsed / TIMING_DIRECTION_DURATION, 0.0, 1.0)
+		var alpha := pow(fade, 0.7)
+		var color := Color(1.00, 0.86, 0.18, alpha) if side < 0 else Color(0.28, 0.52, 1.00, alpha)
+		label.add_theme_color_override("font_color", color)
+		label.position = get_timing_direction_popup_position(side, elapsed)
+	queue_redraw()
+
+func get_timing_direction_popup_position(side: int, elapsed: float) -> Vector2:
+	var y := spawn_y + 10.0 - elapsed * 10.0
+	if side < 0:
+		var lane_left := float(lane_centers[0]) - lane_width * 0.5 if not lane_centers.is_empty() else get_viewport_rect().size.x * 0.5 - 160.0
+		return Vector2(lane_left, y)
+	var lane_right := float(lane_centers[current_lane_count - 1]) + lane_width * 0.5 if lane_centers.size() >= current_lane_count else get_viewport_rect().size.x * 0.5 + 160.0
+	return Vector2(lane_right - 120.0, y)
+
+func clear_timing_direction_popups() -> void:
+	for popup in timing_direction_popups:
+		var label = popup.get("label")
+		if is_instance_valid(label):
+			label.queue_free()
+	timing_direction_popups.clear()
 
 func get_timing_stats() -> Dictionary:
 	var count := timing_offsets_ms.size()
@@ -4810,6 +5212,7 @@ func format_axis_tick(value: float) -> String:
 func clear_result_fanfare() -> void:
 	result_fanfare_text = ""
 	result_fanfare_start_time = -10.0
+	result_screen_due_time = -10.0
 	result_fanfare_particles.clear()
 
 func get_result_fanfare_text() -> String:
@@ -4827,10 +5230,11 @@ func trigger_result_fanfare() -> void:
 
 	result_fanfare_text = text
 	result_fanfare_start_time = Time.get_ticks_msec() / 1000.0
+	result_screen_due_time = result_fanfare_start_time + RESULT_FANFARE_DURATION
 	result_fanfare_particles.clear()
 
 	var size := get_viewport_rect().size
-	var origin := Vector2(size.x * 0.5, maxf(92.0, size.y * 0.18))
+	var origin := get_result_fanfare_origin(size)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = int(Time.get_ticks_msec()) + score * 17 + max_combo
 	var colors := [
@@ -4865,7 +5269,7 @@ func draw_result_fanfare(size: Vector2) -> void:
 	if elapsed > RESULT_FANFARE_DURATION - 0.8:
 		fade = clampf((RESULT_FANFARE_DURATION - elapsed) / 0.8, 0.0, 1.0)
 	var pop := clampf(elapsed / 0.26, 0.0, 1.0)
-	var origin := Vector2(size.x * 0.5, maxf(92.0, size.y * 0.18))
+	var origin := get_result_fanfare_origin(size)
 
 	for i in range(14):
 		var angle := -PI + float(i) * PI / 13.0
@@ -4896,7 +5300,7 @@ func draw_result_fanfare(size: Vector2) -> void:
 
 	var font := result_title_label.get_theme_font("font")
 	var font_size := int(46.0 + 14.0 * pop)
-	var text_y := maxf(104.0, size.y * 0.18 + 20.0 + sin(elapsed * 5.2) * 4.0)
+	var text_y := origin.y + 56.0 + sin(elapsed * 5.2) * 4.0
 	var box_width := minf(size.x - 90.0, maxf(520.0, float(result_fanfare_text.length()) * float(font_size) * 0.58 + 92.0))
 	var box_height := float(font_size) + 42.0
 	var box_rect := Rect2(
@@ -4909,6 +5313,14 @@ func draw_result_fanfare(size: Vector2) -> void:
 	draw_rect(box_rect.grow(-5.0), Color(0.32, 1.00, 0.76, 0.28 * fade), false, 1.0)
 	draw_string(font, Vector2(0.0, text_y + 4.0), result_fanfare_text, HORIZONTAL_ALIGNMENT_CENTER, size.x, font_size, Color(0.0, 0.0, 0.0, 0.58 * fade))
 	draw_string(font, Vector2(0.0, text_y), result_fanfare_text, HORIZONTAL_ALIGNMENT_CENTER, size.x, font_size, Color(1.0, 0.94, 0.56, fade))
+
+func get_result_fanfare_origin(size: Vector2) -> Vector2:
+	var lane_center_x := size.x * 0.5
+	if lane_centers.size() >= current_lane_count and current_lane_count > 0:
+		var left := float(lane_centers[0]) - lane_width * 0.5
+		var right := float(lane_centers[current_lane_count - 1]) + lane_width * 0.5
+		lane_center_x = (left + right) * 0.5
+	return Vector2(lane_center_x, maxf(spawn_y + 46.0, size.y * 0.15))
 
 func update_result_axis_labels(size: Vector2) -> void:
 	var plot_rect := get_result_plot_rect(size)
@@ -4964,13 +5376,22 @@ func finish_song() -> void:
 		validation_chart_path = ""
 	else:
 		save_current_replay_record()
-	state = GameState.RESULT
 	song_player.stop()
 	clear_notes()
 	clear_replay_overlay()
 	reset_lane_pressed()
 	show_judge("", Color.WHITE, 0.0)
 	trigger_result_fanfare()
+	if result_fanfare_text != "":
+		state = GameState.SONG_COMPLETE
+	else:
+		enter_result_screen()
+	update_all_labels()
+	queue_redraw()
+
+func enter_result_screen() -> void:
+	state = GameState.RESULT
+	clear_result_fanfare()
 	update_all_labels()
 	queue_redraw()
 
@@ -4997,6 +5418,7 @@ func update_all_labels() -> void:
 	update_menu_labels()
 	update_song_select_labels()
 	update_settings_labels()
+	update_pause_labels()
 	update_hud()
 	update_result_labels()
 
@@ -5004,7 +5426,9 @@ func update_visibility() -> void:
 	var is_menu := state == GameState.MAIN_MENU
 	var is_select := state == GameState.SONG_SELECT or state == GameState.DIFFICULTY_SELECT or state == GameState.RANDOM_SELECT or state == GameState.IMPORT_TOOL or state == GameState.CHART_EDITOR or state == GameState.CHART_TOOL or state == GameState.CHART_VALIDATION
 	var is_settings := state == GameState.SETTINGS
-	var is_play := state == GameState.PLAYING or state == GameState.CHART_RECORDING
+	var is_paused := state == GameState.PAUSED
+	var is_complete := state == GameState.SONG_COMPLETE
+	var is_play := state == GameState.PLAYING or state == GameState.CHART_RECORDING or is_paused or is_complete
 	var is_editor := state == GameState.CHART_EDITING
 	var is_result := state == GameState.RESULT
 
@@ -5047,7 +5471,12 @@ func update_visibility() -> void:
 	for x_tick_label in result_x_tick_labels:
 		x_tick_label.visible = is_result
 
-	for hud_label in [score_label, combo_label, song_label, offset_label, play_speed_label, judge_label, timing_label, state_label]:
+	pause_title_label.visible = is_paused
+	pause_hint_label.visible = is_paused
+	for label in pause_button_labels:
+		label.visible = is_paused
+
+	for hud_label in [score_label, combo_label, song_label, offset_label, play_speed_label, judge_label, timing_label, timing_fast_label, timing_slow_label, state_label]:
 		hud_label.visible = is_play or is_editor
 	state_label.visible = is_play
 	editor_save_label.visible = false
@@ -5070,12 +5499,29 @@ func update_menu_labels() -> void:
 			label.add_theme_color_override("font_color", Color(0.82, 0.87, 0.94))
 			label.add_theme_font_size_override("font_size", 32)
 
+func update_pause_labels() -> void:
+	if pause_button_labels.is_empty():
+		return
+	pause_menu_index = clampi(pause_menu_index, 0, PAUSE_ITEMS.size() - 1)
+	for i in range(pause_button_labels.size()):
+		var label := pause_button_labels[i] as Label
+		label.text = PAUSE_ITEMS[i]
+		if i == pause_menu_index:
+			label.add_theme_color_override("font_color", Color(0.32, 1.00, 0.76))
+			label.add_theme_font_size_override("font_size", 31)
+		else:
+			label.add_theme_color_override("font_color", Color(0.84, 0.89, 0.96))
+			label.add_theme_font_size_override("font_size", 27)
+
 func update_settings_labels() -> void:
 	var item_count := get_settings_item_count()
 	settings_index = clampi(settings_index, 0, max(0, item_count - 1))
 	if settings_page == SETTINGS_PAGE_KEYMAP:
 		settings_title_label.text = "Key Mapping"
 		settings_hint_label.text = "INPUT MAPPING"
+	elif settings_page == SETTINGS_PAGE_RESET_CONFIRM:
+		settings_title_label.text = "Reset Settings"
+		settings_hint_label.text = "CONFIRM DEFAULTS"
 	else:
 		settings_title_label.text = "Settings"
 		settings_hint_label.text = "RHYTHM OPTIONS"
@@ -5128,11 +5574,23 @@ func get_setting_value_text(index: int) -> String:
 			var keys := get_lane_keys_for_mode(settings_key_mode)
 			return format_key_label(int(keys[lane_index]))
 		return ""
+	if settings_page == SETTINGS_PAGE_RESET_CONFIRM:
+		if index == 0:
+			return "BACK"
+		if index == 1:
+			return "DEFAULTS"
+		return ""
 
-	if index == 0:
+	if index == SETTINGS_INDEX_NOTE_SPEED:
 		return format_speed_scale()
-	if index == 1:
+	if index == SETTINGS_INDEX_NOTE_OFFSET:
 		return get_offset_value_text()
+	if index == SETTINGS_INDEX_NOTE_SHAPE:
+		return get_note_shape_text()
+	if index == SETTINGS_INDEX_TIMING_HINT:
+		return get_timing_hint_value_text()
+	if index == SETTINGS_INDEX_RESET_ALL:
+		return "CONFIRM"
 	return ""
 
 func update_select_replay_labels() -> void:
@@ -5657,7 +6115,8 @@ func update_hud() -> void:
 		return
 
 	score_label.text = "Score %07d" % score
-	combo_label.text = "Combo %d" % combo
+	combo_label.text = "COMBO %d" % combo
+	combo_label.add_theme_color_override("font_color", Color(0.90, 0.96, 1.0, 0.66))
 	offset_label.text = "Offset " + get_offset_value_text()
 	play_speed_label.text = "Speed " + format_speed_scale()
 
@@ -5665,7 +6124,11 @@ func update_hud() -> void:
 	var artist := str(chart_meta.get("artist", "Unknown"))
 	song_label.text = "%s - %s" % [title, artist]
 
-	if state == GameState.PLAYING and replay_view_mode:
+	if state == GameState.SONG_COMPLETE:
+		state_label.text = "CLEAR"
+	elif state == GameState.PAUSED:
+		state_label.text = "PAUSED"
+	elif state == GameState.PLAYING and replay_view_mode:
 		state_label.text = "REPLAY " + active_replay_label
 	elif state == GameState.PLAYING:
 		state_label.text = "%03d/%03d" % [judged_count, total_notes]
@@ -5726,6 +6189,12 @@ func _draw() -> void:
 		draw_chart_editor_screen(size)
 	elif state == GameState.PLAYING or state == GameState.CHART_RECORDING:
 		draw_lanes()
+	elif state == GameState.SONG_COMPLETE:
+		draw_lanes()
+		draw_result_fanfare(size)
+	elif state == GameState.PAUSED:
+		draw_lanes()
+		draw_pause_menu(size)
 	elif state == GameState.RESULT:
 		draw_result_screen(size)
 
@@ -5880,21 +6349,54 @@ func draw_lanes() -> void:
 	if lane_centers.size() < current_lane_count:
 		return
 
+	var now := Time.get_ticks_msec() / 1000.0
 	for i in range(current_lane_count):
 		var x := float(lane_centers[i]) - lane_width * 0.5
 		var lane_rect := Rect2(Vector2(x, spawn_y - 26.0), Vector2(lane_width, hit_y - spawn_y + 112.0))
-		draw_rect(lane_rect, Color(0.08, 0.09, 0.12, 0.92))
+		var flash := 1.0 if bool(lane_pressed[i]) else clampf((float(lane_flash_until[i]) - now) / 0.14, 0.0, 1.0)
+		var base_color := Color(0.08, 0.09, 0.12, 0.92)
+		draw_rect(lane_rect, base_color)
+		if flash > 0.0:
+			var glow_top := lane_rect.position.y + lane_rect.size.y * 0.33
+			var glow_height := lane_rect.end.y - glow_top
+			var segment_count := 12
+			for segment in range(segment_count):
+				var start_ratio := float(segment) / float(segment_count)
+				var end_ratio := float(segment + 1) / float(segment_count)
+				var y0 := glow_top + glow_height * start_ratio
+				var y1 := glow_top + glow_height * end_ratio
+				var strength := pow(end_ratio, 2.4)
+				var alpha := 0.23 * flash * strength
+				draw_rect(
+					Rect2(Vector2(lane_rect.position.x, y0), Vector2(lane_rect.size.x, y1 - y0 + 1.0)),
+					Color(0.68, 1.00, 0.78, alpha)
+				)
 		draw_rect(lane_rect, Color(1.0, 1.0, 1.0, 0.08), false, 1.0)
 
-		var hit_width: float = lane_width * 0.74
-		var hit_rect := Rect2(Vector2(float(lane_centers[i]) - hit_width * 0.5, hit_y - 16.0), Vector2(hit_width, 32.0))
-		draw_rect(hit_rect, Color(0.04, 0.05, 0.07, 0.95))
-		draw_rect(hit_rect, get_lane_color(i), false, 3.0)
+		var line_left := float(lane_centers[i]) - lane_width * 0.5 + 5.0
+		var line_right := float(lane_centers[i]) + lane_width * 0.5 - 5.0
+		if flash > 0.0:
+			draw_line(Vector2(line_left, hit_y), Vector2(line_right, hit_y), Color(0.68, 1.00, 0.78, 0.32 * flash), 8.0)
+		draw_line(Vector2(line_left, hit_y), Vector2(line_right, hit_y), get_lane_color(i), 3.0)
 
 	var rail_y := hit_y + 67.0
 	draw_line(Vector2(lane_centers[0] - lane_width * 0.5, rail_y), Vector2(lane_centers[current_lane_count - 1] + lane_width * 0.5, rail_y), Color(1.0, 1.0, 1.0, 0.12), 2.0)
 	if state == GameState.CHART_RECORDING and chart_tool_calibrating:
 		draw_chart_tool_calibration_cue()
+
+func draw_pause_menu(size: Vector2) -> void:
+	draw_rect(Rect2(Vector2.ZERO, size), Color(0.0, 0.0, 0.0, 0.46))
+	var panel_rect := get_pause_panel_rect(size)
+	draw_rect(panel_rect, Color(0.055, 0.064, 0.088, 0.96))
+	draw_rect(panel_rect, Color(1.0, 1.0, 1.0, 0.11), false, 1.0)
+	for i in range(pause_button_rects.size()):
+		var rect: Rect2 = pause_button_rects[i]
+		if i == pause_menu_index:
+			draw_rect(rect, Color(0.12, 0.16, 0.18, 0.96))
+			draw_rect(rect, Color(0.32, 1.00, 0.76, 0.82), false, 2.0)
+		else:
+			draw_rect(rect, Color(1.0, 1.0, 1.0, 0.035))
+			draw_rect(rect, Color(1.0, 1.0, 1.0, 0.09), false, 1.0)
 
 func draw_chart_editor_screen(_size: Vector2) -> void:
 	if lane_centers.size() < current_lane_count:
@@ -6046,7 +6548,6 @@ func draw_result_screen(size: Vector2) -> void:
 
 	var sample_count := timing_offsets_ms.size()
 	if sample_count == 0:
-		draw_result_fanfare(size)
 		return
 
 	var stats := get_timing_stats()
@@ -6082,4 +6583,3 @@ func draw_result_screen(size: Vector2) -> void:
 		elif ms > 1.0:
 			point_color = Color(0.28, 0.52, 1.00, 0.86)
 		draw_circle(Vector2(x, y), point_radius, point_color)
-	draw_result_fanfare(size)

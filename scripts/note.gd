@@ -1,5 +1,9 @@
 extends Node2D
 
+const NOTE_SHAPE_THIN_RECT := 0
+const NOTE_SHAPE_THICK_RECT := 1
+const NOTE_SHAPE_CIRCLE := 2
+
 var lane := 0
 var hit_time := 0.0
 var end_time := 0.0
@@ -7,6 +11,7 @@ var lane_x := 0.0
 var hit_y := 0.0
 var speed := 1.0
 var lane_width := 90.0
+var note_shape := NOTE_SHAPE_THICK_RECT
 var note_color := Color.WHITE
 var judged := false
 var is_hold := false
@@ -16,7 +21,14 @@ var tail_offset_y := 0.0
 func get_note_width() -> float:
 	return maxf(1.0, lane_width)
 
-func setup(new_lane: int, new_hit_time: float, new_end_time: float, new_lane_x: float, new_hit_y: float, new_speed: float, new_lane_width: float, color: Color) -> void:
+func get_note_height() -> float:
+	if note_shape == NOTE_SHAPE_THIN_RECT:
+		return 24.0
+	if note_shape == NOTE_SHAPE_CIRCLE:
+		return maxf(36.0, get_note_width() * 0.92)
+	return 36.0
+
+func setup(new_lane: int, new_hit_time: float, new_end_time: float, new_lane_x: float, new_hit_y: float, new_speed: float, new_lane_width: float, color: Color, new_note_shape := NOTE_SHAPE_THICK_RECT) -> void:
 	lane = new_lane
 	hit_time = new_hit_time
 	end_time = max(new_hit_time, new_end_time)
@@ -24,6 +36,7 @@ func setup(new_lane: int, new_hit_time: float, new_end_time: float, new_lane_x: 
 	hit_y = new_hit_y
 	speed = new_speed
 	lane_width = new_lane_width
+	note_shape = clampi(int(new_note_shape), NOTE_SHAPE_THIN_RECT, NOTE_SHAPE_CIRCLE)
 	note_color = color
 	is_hold = end_time > hit_time + 0.055
 	holding = false
@@ -85,11 +98,34 @@ func play_miss_effect() -> void:
 	tween.tween_property(self, "modulate:a", 0.0, 0.14)
 	tween.tween_callback(Callable(self, "queue_free"))
 
+func get_hold_body_width(note_width: float, note_height: float) -> float:
+	if note_shape == NOTE_SHAPE_CIRCLE:
+		return minf(note_width * 0.92, note_height)
+	return note_width
+
+func draw_note_cap(center_y: float, note_width: float, note_height: float, fill_color: Color, outline_alpha := 0.42) -> void:
+	if note_shape == NOTE_SHAPE_CIRCLE:
+		var radius := minf(note_width * 0.92, note_height) * 0.5
+		var center := Vector2(0.0, center_y)
+		draw_circle(center, radius, Color(0.06, 0.07, 0.10, 0.95))
+		draw_circle(center, maxf(1.0, radius - 4.0), fill_color)
+		draw_arc(center, radius, 0.0, PI * 2.0, 48, Color(1.0, 1.0, 1.0, outline_alpha), 2.0)
+		return
+
+	var rect := Rect2(Vector2(-note_width * 0.5, center_y - note_height * 0.5), Vector2(note_width, note_height))
+	var inset_x := minf(4.0, note_width * 0.14)
+	var inset_y := minf(4.0, note_height * 0.24)
+	var inner_rect := Rect2(rect.position + Vector2(inset_x, inset_y), rect.size - Vector2(inset_x * 2.0, inset_y * 2.0))
+	draw_rect(rect, Color(0.06, 0.07, 0.10, 0.95))
+	if inner_rect.size.x > 0.0 and inner_rect.size.y > 0.0:
+		draw_rect(inner_rect, fill_color)
+	draw_rect(rect, Color(1.0, 1.0, 1.0, outline_alpha), false, 2.0)
+
 func _draw() -> void:
 	var note_width := get_note_width()
-	var note_height := 24.0
+	var note_height := get_note_height()
 	if is_hold:
-		var body_width := note_width
+		var body_width := get_hold_body_width(note_width, note_height)
 		var body_y := minf(0.0, tail_offset_y)
 		var body_height := absf(tail_offset_y)
 		if body_height > 6.0:
@@ -99,13 +135,6 @@ func _draw() -> void:
 			draw_rect(body_rect, body_color)
 			draw_rect(body_rect, border_color, false, 2.0)
 
-		var tail_width := note_width
-		var tail_rect := Rect2(Vector2(-tail_width * 0.5, tail_offset_y - note_height * 0.5), Vector2(tail_width, note_height))
-		draw_rect(tail_rect, Color(0.05, 0.06, 0.08, 0.94))
-		draw_rect(Rect2(tail_rect.position + Vector2(4.0, 4.0), tail_rect.size - Vector2(8.0, 8.0)), Color(note_color.r, note_color.g, note_color.b, 0.78))
-		draw_rect(tail_rect, Color(1.0, 1.0, 1.0, 0.32), false, 2.0)
+		draw_note_cap(tail_offset_y, note_width, note_height, Color(note_color.r, note_color.g, note_color.b, 0.78), 0.32)
 
-	var rect := Rect2(Vector2(-note_width * 0.5, -note_height * 0.5), Vector2(note_width, note_height))
-	draw_rect(rect, Color(0.06, 0.07, 0.10, 0.95))
-	draw_rect(Rect2(rect.position + Vector2(4.0, 4.0), rect.size - Vector2(8.0, 8.0)), note_color)
-	draw_rect(rect, Color(1.0, 1.0, 1.0, 0.42), false, 2.0)
+	draw_note_cap(0.0, note_width, note_height, note_color, 0.42)
