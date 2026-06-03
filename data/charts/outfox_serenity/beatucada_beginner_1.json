@@ -1,0 +1,213 @@
+{
+  "meta": {
+    "title": "Beatucada",
+    "artist": "Kurio Prokos",
+    "bpm": 122,
+    "duration": 105.295,
+    "difficulty": "Beginner 1",
+    "lane_count": 4,
+    "key_mode": "4K",
+    "audio": "res://assets/audio/outfox_serenity/beatucada.ogg",
+    "source": "OutFox Serenity OutFox Serenity Volume 2",
+    "source_step_type": "dance-single",
+    "source_chart": "third_party/outfox_serenity_all_in_one/OutFox Serenity Volume 2/Kurio Prokos - Beatucada/Beatucada.ssc",
+    "source_audio": "third_party/outfox_serenity_all_in_one/OutFox Serenity Volume 2/Kurio Prokos - Beatucada (GH)/song.ogg",
+    "audio_import": "copied",
+    "chart_credit": "Daniel Rotwind",
+    "music_license": "See docs/licenses/outfox_serenity/beatucada.txt",
+    "chart_license": "CC BY 3.0/4.0 per OutFox Serenity submission guidelines",
+    "hold_count": 0
+  },
+  "notes": [
+    {
+      "time": 7.869,
+      "lane": 2,
+      "type": "tap"
+    },
+    {
+      "time": 11.803,
+      "lane": 2,
+      "type": "tap"
+    },
+    {
+      "time": 15.738,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "time": 17.705,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "time": 19.672,
+      "lane": 0,
+      "type": "tap"
+    },
+    {
+      "time": 21.639,
+      "lane": 0,
+      "type": "tap"
+    },
+    {
+      "time": 23.607,
+      "lane": 1,
+      "type": "tap"
+    },
+    {
+      "time": 25.574,
+      "lane": 1,
+      "type": "tap"
+    },
+    {
+      "time": 27.541,
+      "lane": 2,
+      "type": "tap"
+    },
+    {
+      "time": 29.508,
+      "lane": 2,
+      "type": "tap"
+    },
+    {
+      "time": 31.475,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "time": 33.443,
+      "lane": 0,
+      "type": "tap"
+    },
+    {
+      "time": 35.41,
+      "lane": 0,
+      "type": "tap"
+    },
+    {
+      "time": 37.377,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "time": 39.344,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "time": 41.311,
+      "lane": 0,
+      "type": "tap"
+    },
+    {
+      "time": 45.246,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "time": 47.213,
+      "lane": 1,
+      "type": "tap"
+    },
+    {
+      "time": 49.18,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "time": 51.148,
+      "lane": 0,
+      "type": "tap"
+    },
+    {
+      "time": 53.115,
+      "lane": 1,
+      "type": "tap"
+    },
+    {
+      "time": 55.082,
+      "lane": 0,
+      "type": "tap"
+    },
+    {
+      "time": 59.016,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "time": 62.951,
+      "lane": 0,
+      "type": "tap"
+    },
+    {
+      "time": 64.918,
+      "lane": 0,
+      "type": "tap"
+    },
+    {
+      "time": 66.885,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "time": 68.852,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "time": 70.82,
+      "lane": 0,
+      "type": "tap"
+    },
+    {
+      "time": 74.754,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "time": 78.689,
+      "lane": 0,
+      "type": "tap"
+    },
+    {
+      "time": 80.656,
+      "lane": 2,
+      "type": "tap"
+    },
+    {
+      "time": 84.59,
+      "lane": 2,
+      "type": "tap"
+    },
+    {
+      "time": 86.557,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "time": 88.525,
+      "lane": 1,
+      "type": "tap"
+    },
+    {
+      "time": 92.459,
+      "lane": 1,
+      "type": "tap"
+    },
+    {
+      "time": 94.426,
+      "lane": 0,
+      "type": "tap"
+    },
+    {
+      "time": 98.361,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "time": 102.295,
+      "lane": 2,
+      "type": "tap"
+    }
+  ]
+}

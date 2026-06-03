@@ -1,0 +1,353 @@
+{
+  "meta": {
+    "title": "B-Happy",
+    "artist": "Ace of Beat",
+    "bpm": 134,
+    "duration": 144.731,
+    "difficulty": "Beginner 2",
+    "lane_count": 4,
+    "key_mode": "4K",
+    "audio": "res://assets/audio/outfox_serenity/b_happy.ogg",
+    "source": "OutFox Serenity OutFox Serenity Volume 2",
+    "source_step_type": "dance-single",
+    "source_chart": "third_party/outfox_serenity_all_in_one/OutFox Serenity Volume 2/Ace of Beat - B-Happy/B-Happy.ssc",
+    "source_audio": "third_party/outfox_serenity_all_in_one/OutFox Serenity Volume 2/Ace of Beat - B-Happy (GH)/song.ogg",
+    "audio_import": "copied",
+    "chart_credit": "Daniel Rotwind",
+    "music_license": "See docs/licenses/outfox_serenity/b_happy.txt",
+    "chart_license": "CC BY 3.0/4.0 per OutFox Serenity submission guidelines",
+    "hold_count": 0
+  },
+  "notes": [
+    {
+      "time": 8.507,
+      "lane": 2,
+      "type": "tap"
+    },
+    {
+      "time": 10.299,
+      "lane": 2,
+      "type": "tap"
+    },
+    {
+      "time": 12.09,
+      "lane": 2,
+      "type": "tap"
+    },
+    {
+      "time": 14.328,
+      "lane": 0,
+      "type": "tap"
+    },
+    {
+      "time": 16.119,
+      "lane": 0,
+      "type": "tap"
+    },
+    {
+      "time": 17.91,
+      "lane": 0,
+      "type": "tap"
+    },
+    {
+      "time": 19.701,
+      "lane": 0,
+      "type": "tap"
+    },
+    {
+      "time": 21.493,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "time": 23.284,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "time": 25.075,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "time": 28.657,
+      "lane": 0,
+      "type": "tap"
+    },
+    {
+      "time": 30.448,
+      "lane": 1,
+      "type": "tap"
+    },
+    {
+      "time": 32.239,
+      "lane": 0,
+      "type": "tap"
+    },
+    {
+      "time": 35.821,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "time": 37.612,
+      "lane": 1,
+      "type": "tap"
+    },
+    {
+      "time": 39.403,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "time": 42.985,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "time": 44.776,
+      "lane": 1,
+      "type": "tap"
+    },
+    {
+      "time": 46.567,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "time": 50.149,
+      "lane": 0,
+      "type": "tap"
+    },
+    {
+      "time": 51.94,
+      "lane": 1,
+      "type": "tap"
+    },
+    {
+      "time": 53.731,
+      "lane": 0,
+      "type": "tap"
+    },
+    {
+      "time": 57.313,
+      "lane": 0,
+      "type": "tap"
+    },
+    {
+      "time": 59.104,
+      "lane": 0,
+      "type": "tap"
+    },
+    {
+      "time": 60.896,
+      "lane": 0,
+      "type": "tap"
+    },
+    {
+      "time": 62.687,
+      "lane": 2,
+      "type": "tap"
+    },
+    {
+      "time": 64.478,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "time": 66.269,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "time": 68.06,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "time": 69.851,
+      "lane": 2,
+      "type": "tap"
+    },
+    {
+      "time": 71.642,
+      "lane": 0,
+      "type": "tap"
+    },
+    {
+      "time": 75.224,
+      "lane": 0,
+      "type": "tap"
+    },
+    {
+      "time": 77.015,
+      "lane": 0,
+      "type": "tap"
+    },
+    {
+      "time": 78.806,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "time": 82.388,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "time": 84.179,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "time": 85.97,
+      "lane": 1,
+      "type": "tap"
+    },
+    {
+      "time": 87.761,
+      "lane": 1,
+      "type": "tap"
+    },
+    {
+      "time": 89.552,
+      "lane": 1,
+      "type": "tap"
+    },
+    {
+      "time": 91.343,
+      "lane": 1,
+      "type": "tap"
+    },
+    {
+      "time": 93.134,
+      "lane": 2,
+      "type": "tap"
+    },
+    {
+      "time": 94.925,
+      "lane": 2,
+      "type": "tap"
+    },
+    {
+      "time": 96.716,
+      "lane": 2,
+      "type": "tap"
+    },
+    {
+      "time": 98.507,
+      "lane": 2,
+      "type": "tap"
+    },
+    {
+      "time": 100.299,
+      "lane": 0,
+      "type": "tap"
+    },
+    {
+      "time": 102.09,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "time": 103.881,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "time": 105.672,
+      "lane": 0,
+      "type": "tap"
+    },
+    {
+      "time": 107.463,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "time": 109.254,
+      "lane": 0,
+      "type": "tap"
+    },
+    {
+      "time": 111.045,
+      "lane": 0,
+      "type": "tap"
+    },
+    {
+      "time": 114.627,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "time": 116.418,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "time": 118.209,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "time": 120.0,
+      "lane": 2,
+      "type": "tap"
+    },
+    {
+      "time": 121.791,
+      "lane": 0,
+      "type": "tap"
+    },
+    {
+      "time": 123.582,
+      "lane": 0,
+      "type": "tap"
+    },
+    {
+      "time": 125.373,
+      "lane": 0,
+      "type": "tap"
+    },
+    {
+      "time": 128.955,
+      "lane": 1,
+      "type": "tap"
+    },
+    {
+      "time": 130.746,
+      "lane": 1,
+      "type": "tap"
+    },
+    {
+      "time": 132.537,
+      "lane": 1,
+      "type": "tap"
+    },
+    {
+      "time": 136.119,
+      "lane": 2,
+      "type": "tap"
+    },
+    {
+      "time": 137.91,
+      "lane": 2,
+      "type": "tap"
+    },
+    {
+      "time": 139.701,
+      "lane": 2,
+      "type": "tap"
+    },
+    {
+      "time": 141.493,
+      "lane": 2,
+      "type": "tap"
+    },
+    {
+      "time": 143.731,
+      "lane": 0,
+      "type": "tap"
+    }
+  ]
+}

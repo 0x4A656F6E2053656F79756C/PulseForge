@@ -1,0 +1,436 @@
+{
+  "meta": {
+    "title": "Some Things Must",
+    "artist": "Sevish",
+    "bpm": 160,
+    "duration": 142.5,
+    "difficulty": "5K Pump Beginner 1",
+    "lane_count": 5,
+    "key_mode": "5K",
+    "audio": "res://assets/audio/outfox_serenity/some_things_must.wav",
+    "source": "OutFox Serenity OutFox Serenity Volume 1",
+    "source_step_type": "pump-single",
+    "source_chart": "third_party/outfox_serenity_all_in_one/OutFox Serenity Volume 1/Sevish - Some Things Must (OutFox Edit)/Some Things Must (OutFox Edit).ssc",
+    "source_audio": "third_party/outfox_serenity_all_in_one/OutFox Serenity Volume 1/Sevish - Some Things Must (OutFox Edit)/Some Things Must (OutFox Edit).opus",
+    "audio_import": "transcoded_to_wav",
+    "chart_credit": "Kaede",
+    "music_license": "See docs/licenses/outfox_serenity/some_things_must.txt",
+    "chart_license": "CC BY 3.0/4.0 per OutFox Serenity submission guidelines",
+    "hold_count": 3
+  },
+  "notes": [
+    {
+      "time": 6.0,
+      "lane": 4,
+      "type": "tap"
+    },
+    {
+      "time": 7.5,
+      "lane": 0,
+      "type": "tap"
+    },
+    {
+      "time": 9.0,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "time": 10.5,
+      "lane": 1,
+      "type": "tap"
+    },
+    {
+      "time": 12.0,
+      "lane": 4,
+      "type": "tap"
+    },
+    {
+      "time": 13.5,
+      "lane": 0,
+      "type": "tap"
+    },
+    {
+      "time": 15.0,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "time": 16.5,
+      "lane": 1,
+      "type": "tap"
+    },
+    {
+      "time": 18.0,
+      "lane": 4,
+      "type": "tap"
+    },
+    {
+      "time": 19.5,
+      "lane": 4,
+      "type": "tap"
+    },
+    {
+      "time": 21.0,
+      "lane": 0,
+      "type": "tap"
+    },
+    {
+      "time": 22.5,
+      "lane": 0,
+      "type": "tap"
+    },
+    {
+      "time": 24.0,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "time": 25.5,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "time": 27.0,
+      "lane": 1,
+      "type": "tap"
+    },
+    {
+      "time": 28.5,
+      "lane": 1,
+      "type": "tap"
+    },
+    {
+      "time": 30.0,
+      "lane": 4,
+      "type": "tap"
+    },
+    {
+      "time": 31.5,
+      "lane": 4,
+      "type": "tap"
+    },
+    {
+      "time": 33.0,
+      "lane": 0,
+      "type": "tap"
+    },
+    {
+      "time": 34.5,
+      "lane": 0,
+      "type": "tap"
+    },
+    {
+      "time": 36.0,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "time": 37.5,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "time": 39.0,
+      "lane": 1,
+      "type": "tap"
+    },
+    {
+      "time": 40.5,
+      "lane": 1,
+      "type": "tap"
+    },
+    {
+      "time": 42.0,
+      "lane": 2,
+      "type": "tap"
+    },
+    {
+      "time": 45.0,
+      "lane": 2,
+      "type": "tap"
+    },
+    {
+      "time": 48.0,
+      "lane": 2,
+      "type": "tap"
+    },
+    {
+      "time": 51.0,
+      "lane": 2,
+      "type": "tap"
+    },
+    {
+      "time": 54.0,
+      "lane": 0,
+      "type": "tap"
+    },
+    {
+      "time": 57.0,
+      "lane": 4,
+      "type": "tap"
+    },
+    {
+      "time": 60.0,
+      "lane": 0,
+      "type": "tap"
+    },
+    {
+      "time": 63.0,
+      "end_time": 65.25,
+      "lane": 0,
+      "type": "hold"
+    },
+    {
+      "time": 63.0,
+      "end_time": 65.25,
+      "lane": 4,
+      "type": "hold"
+    },
+    {
+      "time": 66.0,
+      "lane": 0,
+      "type": "tap"
+    },
+    {
+      "time": 67.5,
+      "lane": 4,
+      "type": "tap"
+    },
+    {
+      "time": 69.0,
+      "lane": 1,
+      "type": "tap"
+    },
+    {
+      "time": 70.5,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "time": 72.0,
+      "lane": 0,
+      "type": "tap"
+    },
+    {
+      "time": 73.5,
+      "lane": 4,
+      "type": "tap"
+    },
+    {
+      "time": 75.0,
+      "lane": 1,
+      "type": "tap"
+    },
+    {
+      "time": 76.5,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "time": 78.0,
+      "lane": 0,
+      "type": "tap"
+    },
+    {
+      "time": 79.5,
+      "lane": 0,
+      "type": "tap"
+    },
+    {
+      "time": 81.0,
+      "lane": 4,
+      "type": "tap"
+    },
+    {
+      "time": 82.5,
+      "lane": 4,
+      "type": "tap"
+    },
+    {
+      "time": 84.0,
+      "lane": 1,
+      "type": "tap"
+    },
+    {
+      "time": 85.5,
+      "lane": 1,
+      "type": "tap"
+    },
+    {
+      "time": 87.0,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "time": 88.5,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "time": 90.0,
+      "lane": 0,
+      "type": "tap"
+    },
+    {
+      "time": 91.5,
+      "lane": 0,
+      "type": "tap"
+    },
+    {
+      "time": 93.0,
+      "lane": 4,
+      "type": "tap"
+    },
+    {
+      "time": 94.5,
+      "lane": 4,
+      "type": "tap"
+    },
+    {
+      "time": 96.0,
+      "lane": 1,
+      "type": "tap"
+    },
+    {
+      "time": 97.5,
+      "lane": 1,
+      "type": "tap"
+    },
+    {
+      "time": 99.0,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "time": 100.5,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "time": 102.0,
+      "lane": 2,
+      "type": "tap"
+    },
+    {
+      "time": 103.5,
+      "lane": 4,
+      "type": "tap"
+    },
+    {
+      "time": 105.0,
+      "lane": 0,
+      "type": "tap"
+    },
+    {
+      "time": 106.5,
+      "lane": 2,
+      "type": "tap"
+    },
+    {
+      "time": 108.0,
+      "lane": 1,
+      "type": "tap"
+    },
+    {
+      "time": 109.5,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "time": 111.0,
+      "lane": 0,
+      "type": "tap"
+    },
+    {
+      "time": 112.5,
+      "lane": 4,
+      "type": "tap"
+    },
+    {
+      "time": 114.0,
+      "lane": 1,
+      "type": "tap"
+    },
+    {
+      "time": 115.5,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "time": 117.0,
+      "lane": 0,
+      "type": "tap"
+    },
+    {
+      "time": 118.5,
+      "lane": 4,
+      "type": "tap"
+    },
+    {
+      "time": 120.0,
+      "lane": 1,
+      "type": "tap"
+    },
+    {
+      "time": 121.5,
+      "lane": 1,
+      "type": "tap"
+    },
+    {
+      "time": 123.0,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "time": 124.5,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "time": 126.0,
+      "lane": 0,
+      "type": "tap"
+    },
+    {
+      "time": 127.5,
+      "lane": 0,
+      "type": "tap"
+    },
+    {
+      "time": 129.0,
+      "lane": 4,
+      "type": "tap"
+    },
+    {
+      "time": 130.5,
+      "lane": 4,
+      "type": "tap"
+    },
+    {
+      "time": 132.0,
+      "lane": 1,
+      "type": "tap"
+    },
+    {
+      "time": 133.5,
+      "lane": 1,
+      "type": "tap"
+    },
+    {
+      "time": 135.0,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "time": 136.5,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "time": 138.0,
+      "end_time": 139.5,
+      "lane": 2,
+      "type": "hold"
+    }
+  ]
+}

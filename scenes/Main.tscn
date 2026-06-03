@@ -1,0 +1,70 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
+[ext_resource type="Script" path="res://scripts/replay_ghosts.gd" id="2_replay"]
+
+[node name="Main" type="Node2D"]
+script = ExtResource("1_main")
+
+[node name="SongPlayer" type="AudioStreamPlayer" parent="."]
+volume_db = -7.0
+
+[node name="HitPlayer" type="AudioStreamPlayer" parent="."]
+volume_db = -5.0
+
+[node name="MissPlayer" type="AudioStreamPlayer" parent="."]
+volume_db = -8.0
+
+[node name="Notes" type="Node2D" parent="."]
+
+[node name="ReplayGhosts" type="Node2D" parent="."]
+visible = false
+script = ExtResource("2_replay")
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="ScoreLabel" type="Label" parent="HUD"]
+offset_left = 28.0
+offset_top = 22.0
+offset_right = 420.0
+offset_bottom = 58.0
+text = "Score 000000"
+
+[node name="ComboLabel" type="Label" parent="HUD"]
+offset_left = 28.0
+offset_top = 58.0
+offset_right = 420.0
+offset_bottom = 96.0
+text = "Combo 0"
+
+[node name="SongLabel" type="Label" parent="HUD"]
+offset_left = 28.0
+offset_top = 102.0
+offset_right = 680.0
+offset_bottom = 136.0
+text = "PulseForge"
+
+[node name="OffsetLabel" type="Label" parent="HUD"]
+offset_left = 28.0
+offset_top = 136.0
+offset_right = 420.0
+offset_bottom = 170.0
+text = "Offset +0 ms"
+
+[node name="JudgeLabel" type="Label" parent="HUD"]
+offset_left = 490.0
+offset_top = 210.0
+offset_right = 790.0
+offset_bottom = 270.0
+horizontal_alignment = 1
+vertical_alignment = 1
+text = "READY"
+
+[node name="StateLabel" type="Label" parent="HUD"]
+offset_left = 500.0
+offset_top = 306.0
+offset_right = 780.0
+offset_bottom = 344.0
+horizontal_alignment = 1
+vertical_alignment = 1
+text = "SPACE"

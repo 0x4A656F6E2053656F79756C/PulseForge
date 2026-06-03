@@ -1,0 +1,287 @@
+{
+  "meta": {
+    "title": "Into My Dream",
+    "artist": "Lagoona",
+    "bpm": 140,
+    "duration": 145.857,
+    "difficulty": "Beginner 1",
+    "lane_count": 4,
+    "key_mode": "4K",
+    "audio": "res://assets/audio/outfox_serenity/into_my_dream.wav",
+    "source": "OutFox Serenity OutFox Serenity Volume 2",
+    "source_step_type": "dance-single",
+    "source_chart": "third_party/outfox_serenity_all_in_one/OutFox Serenity Volume 2/Lagoona - Into My Dream/Into My Dream.ssc",
+    "source_audio": "third_party/outfox_serenity_all_in_one/OutFox Serenity Volume 2/Lagoona - Into My Dream/Into My Dream.opus",
+    "audio_import": "transcoded_to_wav",
+    "chart_credit": "48productions",
+    "music_license": "See docs/licenses/outfox_serenity/into_my_dream.txt",
+    "chart_license": "CC BY 3.0/4.0 per OutFox Serenity submission guidelines",
+    "hold_count": 14
+  },
+  "notes": [
+    {
+      "time": 14.571,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "time": 18.0,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "time": 21.429,
+      "lane": 0,
+      "type": "tap"
+    },
+    {
+      "time": 24.857,
+      "lane": 0,
+      "type": "tap"
+    },
+    {
+      "time": 28.286,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "time": 30.0,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "time": 31.714,
+      "lane": 0,
+      "type": "tap"
+    },
+    {
+      "time": 33.429,
+      "lane": 0,
+      "type": "tap"
+    },
+    {
+      "time": 35.143,
+      "lane": 2,
+      "type": "tap"
+    },
+    {
+      "time": 36.857,
+      "lane": 2,
+      "type": "tap"
+    },
+    {
+      "time": 38.571,
+      "lane": 0,
+      "type": "tap"
+    },
+    {
+      "time": 42.0,
+      "lane": 0,
+      "type": "tap"
+    },
+    {
+      "time": 43.714,
+      "lane": 0,
+      "type": "tap"
+    },
+    {
+      "time": 45.429,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "time": 47.143,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "time": 48.857,
+      "lane": 2,
+      "type": "tap"
+    },
+    {
+      "time": 50.571,
+      "lane": 2,
+      "type": "tap"
+    },
+    {
+      "time": 52.286,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "time": 55.714,
+      "end_time": 56.571,
+      "lane": 1,
+      "type": "hold"
+    },
+    {
+      "time": 59.143,
+      "end_time": 60.0,
+      "lane": 3,
+      "type": "hold"
+    },
+    {
+      "time": 62.571,
+      "end_time": 63.429,
+      "lane": 0,
+      "type": "hold"
+    },
+    {
+      "time": 66.0,
+      "end_time": 66.857,
+      "lane": 1,
+      "type": "hold"
+    },
+    {
+      "time": 69.429,
+      "lane": 0,
+      "type": "tap"
+    },
+    {
+      "time": 72.857,
+      "lane": 2,
+      "type": "tap"
+    },
+    {
+      "time": 76.286,
+      "lane": 1,
+      "type": "tap"
+    },
+    {
+      "time": 79.714,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "time": 83.143,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "time": 84.857,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "time": 86.571,
+      "lane": 2,
+      "type": "tap"
+    },
+    {
+      "time": 88.286,
+      "lane": 2,
+      "type": "tap"
+    },
+    {
+      "time": 90.0,
+      "lane": 1,
+      "type": "tap"
+    },
+    {
+      "time": 91.714,
+      "lane": 1,
+      "type": "tap"
+    },
+    {
+      "time": 93.429,
+      "lane": 0,
+      "type": "tap"
+    },
+    {
+      "time": 96.857,
+      "lane": 0,
+      "type": "tap"
+    },
+    {
+      "time": 98.571,
+      "lane": 0,
+      "type": "tap"
+    },
+    {
+      "time": 100.286,
+      "lane": 2,
+      "type": "tap"
+    },
+    {
+      "time": 102.0,
+      "lane": 2,
+      "type": "tap"
+    },
+    {
+      "time": 103.714,
+      "lane": 1,
+      "type": "tap"
+    },
+    {
+      "time": 105.429,
+      "lane": 1,
+      "type": "tap"
+    },
+    {
+      "time": 107.143,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "time": 110.571,
+      "end_time": 112.286,
+      "lane": 0,
+      "type": "hold"
+    },
+    {
+      "time": 114.0,
+      "end_time": 115.714,
+      "lane": 2,
+      "type": "hold"
+    },
+    {
+      "time": 117.429,
+      "end_time": 119.143,
+      "lane": 0,
+      "type": "hold"
+    },
+    {
+      "time": 120.857,
+      "end_time": 122.571,
+      "lane": 1,
+      "type": "hold"
+    },
+    {
+      "time": 124.286,
+      "end_time": 126.0,
+      "lane": 3,
+      "type": "hold"
+    },
+    {
+      "time": 127.714,
+      "end_time": 129.429,
+      "lane": 2,
+      "type": "hold"
+    },
+    {
+      "time": 131.143,
+      "end_time": 132.857,
+      "lane": 3,
+      "type": "hold"
+    },
+    {
+      "time": 134.571,
+      "end_time": 136.286,
+      "lane": 1,
+      "type": "hold"
+    },
+    {
+      "time": 138.0,
+      "end_time": 140.571,
+      "lane": 3,
+      "type": "hold"
+    },
+    {
+      "time": 141.429,
+      "end_time": 144.857,
+      "lane": 0,
+      "type": "hold"
+    }
+  ]
+}

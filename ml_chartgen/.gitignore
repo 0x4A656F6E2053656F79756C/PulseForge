@@ -1,0 +1,10 @@
+data/raw/*
+data/processed/*
+data/generated/*
+checkpoints/*
+reports/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+!data/generated/.gitkeep
+!checkpoints/.gitkeep
+!reports/.gitkeep

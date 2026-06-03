@@ -1,0 +1,243 @@
+{
+  "meta": {
+    "title": "Tagebuch der vergangenen Erinnerungen",
+    "artist": "PizeroFox",
+    "bpm": 95,
+    "duration": 121.737,
+    "difficulty": "5K Pump Beginner 1",
+    "lane_count": 5,
+    "key_mode": "5K",
+    "audio": "res://assets/audio/outfox_serenity/tagebuch_der_vergangenen_erinnerungen.ogg",
+    "source": "OutFox Serenity OutFox Serenity Volume 1",
+    "source_step_type": "pump-single",
+    "source_chart": "third_party/outfox_serenity_all_in_one/OutFox Serenity Volume 1/PizeroFox - Tagebuch der vergangenen Erinnerungen/Tagebuch der vergangenen Erinnerungen.ssc",
+    "source_audio": "third_party/outfox_serenity_all_in_one/OutFox Serenity Volume 1/PizeroFox - Tagebuch der vergangenen Erinnerungen (GH)/song.ogg",
+    "audio_import": "copied",
+    "chart_credit": "Chriszo",
+    "music_license": "See docs/licenses/outfox_serenity/tagebuch_der_vergangenen_erinnerungen.txt",
+    "chart_license": "CC BY 3.0/4.0 per OutFox Serenity submission guidelines",
+    "hold_count": 0
+  },
+  "notes": [
+    {
+      "time": 10.105,
+      "lane": 0,
+      "type": "tap"
+    },
+    {
+      "time": 12.632,
+      "lane": 0,
+      "type": "tap"
+    },
+    {
+      "time": 15.158,
+      "lane": 4,
+      "type": "tap"
+    },
+    {
+      "time": 17.684,
+      "lane": 4,
+      "type": "tap"
+    },
+    {
+      "time": 20.211,
+      "lane": 1,
+      "type": "tap"
+    },
+    {
+      "time": 22.737,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "time": 25.263,
+      "lane": 2,
+      "type": "tap"
+    },
+    {
+      "time": 27.789,
+      "lane": 4,
+      "type": "tap"
+    },
+    {
+      "time": 30.316,
+      "lane": 0,
+      "type": "tap"
+    },
+    {
+      "time": 32.842,
+      "lane": 2,
+      "type": "tap"
+    },
+    {
+      "time": 35.368,
+      "lane": 1,
+      "type": "tap"
+    },
+    {
+      "time": 37.895,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "time": 40.421,
+      "lane": 0,
+      "type": "tap"
+    },
+    {
+      "time": 42.947,
+      "lane": 4,
+      "type": "tap"
+    },
+    {
+      "time": 45.474,
+      "lane": 0,
+      "type": "tap"
+    },
+    {
+      "time": 48.0,
+      "lane": 4,
+      "type": "tap"
+    },
+    {
+      "time": 50.526,
+      "lane": 1,
+      "type": "tap"
+    },
+    {
+      "time": 53.053,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "time": 55.579,
+      "lane": 1,
+      "type": "tap"
+    },
+    {
+      "time": 58.105,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "time": 60.632,
+      "lane": 2,
+      "type": "tap"
+    },
+    {
+      "time": 63.158,
+      "lane": 2,
+      "type": "tap"
+    },
+    {
+      "time": 65.684,
+      "lane": 2,
+      "type": "tap"
+    },
+    {
+      "time": 68.211,
+      "lane": 2,
+      "type": "tap"
+    },
+    {
+      "time": 70.737,
+      "lane": 4,
+      "type": "tap"
+    },
+    {
+      "time": 73.263,
+      "lane": 0,
+      "type": "tap"
+    },
+    {
+      "time": 75.789,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "time": 78.316,
+      "lane": 1,
+      "type": "tap"
+    },
+    {
+      "time": 80.842,
+      "lane": 4,
+      "type": "tap"
+    },
+    {
+      "time": 83.368,
+      "lane": 2,
+      "type": "tap"
+    },
+    {
+      "time": 85.895,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "time": 88.421,
+      "lane": 1,
+      "type": "tap"
+    },
+    {
+      "time": 90.947,
+      "lane": 2,
+      "type": "tap"
+    },
+    {
+      "time": 93.474,
+      "lane": 0,
+      "type": "tap"
+    },
+    {
+      "time": 96.0,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "time": 98.526,
+      "lane": 1,
+      "type": "tap"
+    },
+    {
+      "time": 101.053,
+      "lane": 4,
+      "type": "tap"
+    },
+    {
+      "time": 103.579,
+      "lane": 4,
+      "type": "tap"
+    },
+    {
+      "time": 106.105,
+      "lane": 2,
+      "type": "tap"
+    },
+    {
+      "time": 108.632,
+      "lane": 2,
+      "type": "tap"
+    },
+    {
+      "time": 111.158,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "time": 113.684,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "time": 116.211,
+      "lane": 1,
+      "type": "tap"
+    },
+    {
+      "time": 118.737,
+      "lane": 1,
+      "type": "tap"
+    }
+  ]
+}

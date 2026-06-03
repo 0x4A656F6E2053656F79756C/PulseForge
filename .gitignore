@@ -1,0 +1,17 @@
+.DS_Store
+.godot/
+builds/*
+!builds/.gitkeep
+!builds/mac/
+!builds/mac/.gitkeep
+!builds/userdata/
+builds/userdata/*
+!builds/userdata/.gitkeep
+*.tmp
+*.log
+__pycache__/
+*.pyc
+third_party/downloads/
+third_party/club_fantastic/
+third_party/outfox_serenity/
+third_party/outfox_serenity_all_in_one/

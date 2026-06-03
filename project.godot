@@ -1,0 +1,27 @@
+; Engine configuration file.
+; Edit with the Godot editor when possible.
+
+config_version=5
+
+[application]
+
+config/name="PulseForge"
+config/description="A macOS-ready rhythm game starter."
+run/main_scene="res://scenes/Main.tscn"
+config/features=PackedStringArray("4.6")
+config/icon="res://assets/art/icon.svg"
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/size/mode=3
+window/size/resizable=true
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/canvas_textures/default_texture_filter=0

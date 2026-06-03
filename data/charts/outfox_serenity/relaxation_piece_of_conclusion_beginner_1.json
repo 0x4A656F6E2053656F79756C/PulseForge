@@ -1,0 +1,223 @@
+{
+  "meta": {
+    "title": "Relaxation Piece of Conclusion",
+    "artist": "Zenth",
+    "bpm": 120,
+    "duration": 129.0,
+    "difficulty": "Beginner 1",
+    "lane_count": 4,
+    "key_mode": "4K",
+    "audio": "res://assets/audio/outfox_serenity/relaxation_piece_of_conclusion.wav",
+    "source": "OutFox Serenity OutFox Serenity Volume 2",
+    "source_step_type": "dance-single",
+    "source_chart": "third_party/outfox_serenity_all_in_one/OutFox Serenity Volume 2/Zenth - Relaxation Piece of Conclusion/Relaxation Piece of Conclusion.ssc",
+    "source_audio": "third_party/outfox_serenity_all_in_one/OutFox Serenity Volume 2/Zenth - Relaxation Piece of Conclusion/Relaxation Piece of Conclusion.opus",
+    "audio_import": "transcoded_to_wav",
+    "chart_credit": "Daniel Rotwind",
+    "music_license": "See docs/licenses/outfox_serenity/relaxation_piece_of_conclusion.txt",
+    "chart_license": "CC BY 3.0/4.0 per OutFox Serenity submission guidelines",
+    "hold_count": 0
+  },
+  "notes": [
+    {
+      "time": 8.0,
+      "lane": 0,
+      "type": "tap"
+    },
+    {
+      "time": 12.0,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "time": 16.0,
+      "lane": 0,
+      "type": "tap"
+    },
+    {
+      "time": 18.0,
+      "lane": 0,
+      "type": "tap"
+    },
+    {
+      "time": 20.0,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "time": 22.0,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "time": 24.0,
+      "lane": 0,
+      "type": "tap"
+    },
+    {
+      "time": 28.0,
+      "lane": 0,
+      "type": "tap"
+    },
+    {
+      "time": 32.0,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "time": 36.0,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "time": 40.0,
+      "lane": 0,
+      "type": "tap"
+    },
+    {
+      "time": 42.0,
+      "lane": 0,
+      "type": "tap"
+    },
+    {
+      "time": 44.0,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "time": 48.0,
+      "lane": 0,
+      "type": "tap"
+    },
+    {
+      "time": 50.0,
+      "lane": 0,
+      "type": "tap"
+    },
+    {
+      "time": 56.0,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "time": 60.0,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "time": 62.0,
+      "lane": 0,
+      "type": "tap"
+    },
+    {
+      "time": 64.0,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "time": 68.0,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "time": 70.0,
+      "lane": 0,
+      "type": "tap"
+    },
+    {
+      "time": 72.0,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "time": 76.0,
+      "lane": 0,
+      "type": "tap"
+    },
+    {
+      "time": 78.0,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "time": 80.0,
+      "lane": 0,
+      "type": "tap"
+    },
+    {
+      "time": 84.0,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "time": 86.0,
+      "lane": 0,
+      "type": "tap"
+    },
+    {
+      "time": 88.0,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "time": 92.0,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "time": 94.0,
+      "lane": 0,
+      "type": "tap"
+    },
+    {
+      "time": 96.0,
+      "lane": 0,
+      "type": "tap"
+    },
+    {
+      "time": 100.0,
+      "lane": 0,
+      "type": "tap"
+    },
+    {
+      "time": 102.0,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "time": 104.0,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "time": 108.0,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "time": 112.0,
+      "lane": 0,
+      "type": "tap"
+    },
+    {
+      "time": 116.0,
+      "lane": 0,
+      "type": "tap"
+    },
+    {
+      "time": 120.0,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "time": 124.0,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "time": 128.0,
+      "lane": 0,
+      "type": "tap"
+    }
+  ]
+}
